@@ -254,3 +254,15 @@ main {
 .modal-card p { color: var(--muted); }
 .modal-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
 .toast { position: fixed; left: 50%; bottom: calc(var(--tabbar) + var(--safe-b) + 14px); transform: translateX(-50%); z-index: 60; background: #000d; color: #fff; padding: 10px 16px; border-radius: 99px; font-size: .9rem; max-width: 90vw; text-align: center; }
+
+/* ---------- QR code ---------- */
+.qr { width: min(220px, 62vw); margin: 2px auto 12px; background: #fff; padding: 10px; border-radius: 14px; }
+.qr svg { display: block; width: 100%; height: auto; }
+.or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .85rem; margin: 14px 0 0; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.scan-btn { margin-top: 12px; }
+.scanner { position: fixed; inset: 0; z-index: 70; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 20px; padding-bottom: calc(20px + var(--safe-b)); }
+.scanner-view { position: relative; width: min(88vw, 420px); aspect-ratio: 1; border-radius: 18px; overflow: hidden; background: #111; }
+.scanner-view video { width: 100%; height: 100%; object-fit: cover; }
+.scanner-frame { position: absolute; inset: 14%; border: 3px solid rgba(255,255,255,.9); border-radius: 16px; box-shadow: 0 0 0 999px rgba(0,0,0,.35); }
+.scanner p { color: #fff; text-align: center; margin: 0; max-width: 420px; }

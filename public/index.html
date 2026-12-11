@@ -41,6 +41,8 @@
             <input id="online-code" inputmode="text" autocapitalize="characters" maxlength="5" placeholder="CODE" aria-label="Code de la partie">
             <button class="btn primary" type="submit">Rejoindre</button>
           </form>
+          <div class="or"><span>ou</span></div>
+          <button class="btn block scan-btn" id="online-scan" type="button">📷 Scanner le QR code de mon ami</button>
         </div>
         <p class="muted small center" id="online-conn"></p>
       </div>
@@ -49,7 +51,8 @@
         <div class="card center">
           <p class="muted">Code de la partie</p>
           <div class="big-code" id="online-wait-code">-----</div>
-          <p>Envoie ce code à ton ami. La partie commence dès qu'il le rejoint.</p>
+          <div class="qr" id="online-qr" role="img" aria-label="QR code pour rejoindre la partie"></div>
+          <p>Ton ami entre ce code, ou scanne le QR code avec son téléphone. La partie commence dès qu'il te rejoint.</p>
           <p class="muted small">Garde l'application ouverte pendant la partie : elle est jouée directement entre vos deux téléphones.</p>
           <div class="row">
             <button class="btn" id="online-copy">Copier le lien</button>
@@ -237,6 +240,15 @@
     </div>
   </div>
   <div class="toast hidden" id="toast"></div>
+
+  <div class="scanner hidden" id="scanner">
+    <div class="scanner-view">
+      <video id="scanner-video" playsinline muted autoplay></video>
+      <div class="scanner-frame"></div>
+    </div>
+    <p id="scanner-msg">Vise le QR code affiché sur le téléphone de ton ami</p>
+    <button class="btn" id="scanner-close">Fermer</button>
+  </div>
 
   <script src="lib/peerjs.min.js"></script>
   <script type="module" src="js/app.js"></script>

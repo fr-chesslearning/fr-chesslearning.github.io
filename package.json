@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "validate-puzzles": "node scripts/validate-puzzles.mjs",
-    "vendor": "cp node_modules/chess.js/dist/esm/chess.js public/lib/chess.js && cp node_modules/peerjs/dist/peerjs.min.js public/lib/peerjs.min.js"
+    "vendor": "cp node_modules/chess.js/dist/esm/chess.js public/lib/chess.js && cp node_modules/peerjs/dist/peerjs.min.js public/lib/peerjs.min.js && cp node_modules/qrcode-generator/dist/qrcode.mjs public/lib/qrcode.mjs && cp node_modules/jsqr/dist/jsQR.js public/lib/jsQR.js"
   },
   "keywords": [],
   "author": "",
@@ -15,7 +15,9 @@
   "dependencies": {
     "chess.js": "^1.4.0",
     "express": "^5.3.0",
-    "peerjs": "^1.5.5"
+    "jsqr": "^1.4.0",
+    "peerjs": "^1.5.5",
+    "qrcode-generator": "^2.0.4"
   },
   "engines": {
     "node": ">=18"

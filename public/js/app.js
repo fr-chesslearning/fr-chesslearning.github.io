@@ -6,6 +6,7 @@ import * as coach from './coach.js';
 import { pieceUrl } from './pieces.js';
 import { PUZZLES, LEVELS } from './puzzles.js';
 import { P2PClient } from './p2p.js';
+import qrcode from '../lib/qrcode.mjs';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -146,6 +147,111 @@ function setStatus(el, text, thinking) {
 function applyUci(g, uci) {
   return g.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || 'q' });
 }
+
+// ---------------- QR codes ----------------
+function renderQR(el, text) {
+  try {
+    const q = qrcode(0, 'M');
+    q.addData(text);
+    q.make();
+    el.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  } catch { el.innerHTML = ''; }
+}
+
+/** extrait un code de partie d'un QR code (lien de l'appli ou code seul) */
+function codeFromText(text) {
+  try {
+    const c = new URL(text).searchParams.get('code');
+    if (c && /^[A-Za-z0-9]{5}$/.test(c)) return c.toUpperCase();
+  } catch {}
+  const m = String(text).trim().toUpperCase().match(/^[A-Z0-9]{5}$/);
+  return m ? m[0] : null;
+}
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
+const Scanner = {
+  async open(onCode) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      toast("Impossible d'utiliser la caméra ici : scanne le QR code avec l'appareil photo de ton téléphone, ou entre le code.", 5000);
+      return;
+    }
+    this.onCode = onCode;
+    $('scanner-msg').textContent = 'Vise le QR code affiché sur le téléphone de ton ami';
+    $('scanner').classList.remove('hidden');
+    try {
+      this.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    } catch {
+      this.close();
+      toast("Accès à la caméra refusé. Autorise la caméra ou entre le code à la main.", 5000);
+      return;
+    }
+    const video = $('scanner-video');
+    video.srcObject = this.stream;
+    try { await video.play(); } catch {}
+    this.detector = null;
+    try {
+      if ('BarcodeDetector' in window && (await window.BarcodeDetector.getSupportedFormats()).includes('qr_code')) {
+        this.detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+      }
+    } catch {}
+    if (!this.detector && !window.jsQR) {
+      try { await loadScript('lib/jsQR.js'); } catch { this.close(); toast('Lecteur de QR code indisponible hors ligne.'); return; }
+    }
+    this.canvas = this.canvas || document.createElement('canvas');
+    this.running = true;
+    this.tick();
+  },
+  async tick() {
+    if (!this.running) return;
+    const video = $('scanner-video');
+    let text = null;
+    if (video.readyState >= 2 && video.videoWidth) {
+      try {
+        if (this.detector) {
+          const codes = await this.detector.detect(video);
+          if (codes.length) text = codes[0].rawValue;
+        } else if (window.jsQR) {
+          const scale = Math.min(1, 640 / video.videoWidth);
+          const w = (this.canvas.width = Math.round(video.videoWidth * scale));
+          const h = (this.canvas.height = Math.round(video.videoHeight * scale));
+          const ctx = this.canvas.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(video, 0, 0, w, h);
+          const r = window.jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' });
+          if (r) text = r.data;
+        }
+      } catch {}
+    }
+    if (text) {
+      const code = codeFromText(text);
+      if (code) {
+        vibrate(40);
+        Sound.play('good');
+        this.close();
+        this.onCode(code);
+        return;
+      }
+      $('scanner-msg').textContent = "Ce QR code n'est pas une partie d'Échecs Académie.";
+    }
+    setTimeout(() => this.tick(), 180);
+  },
+  close() {
+    this.running = false;
+    if (this.stream) for (const t of this.stream.getTracks()) t.stop();
+    this.stream = null;
+    $('scanner-video').srcObject = null;
+    $('scanner').classList.add('hidden');
+  },
+};
+$('scanner-close').onclick = () => Scanner.close();
 
 // ---------------- navigation ----------------
 const TABS = ['online', 'computer', 'lesson', 'puzzles'];
@@ -841,6 +947,13 @@ const Online = {
       this.st = null;
       this.net.join(code);
     };
+    $('online-scan').onclick = () => Scanner.open((code) => {
+      $('online-code').value = code;
+      if (!this.net.available) return toast('Le jeu en ligne nécessite une connexion Internet.');
+      this.st = null;
+      toast(`Code ${code} détecté, connexion…`);
+      this.net.join(code);
+    });
     $('online-code').addEventListener('input', (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
     $('online-copy').onclick = async () => {
       try { await navigator.clipboard.writeText(this.link()); toast('Lien copié !'); } catch { toast(this.link(), 5000); }
@@ -921,6 +1034,7 @@ const Online = {
     if (this.board.orientation !== st.color) this.board.setOrientation(st.color);
     if (!st.started) {
       $('online-wait-code').textContent = st.code;
+      if (this.qrFor !== st.code) { this.qrFor = st.code; renderQR($('online-qr'), this.link()); }
       show(['online-lobby', 'online-wait', 'online-game'], 'online-wait');
       return;
     }
@@ -977,6 +1091,8 @@ const Online = {
     if (!this.net.isHost) setTimeout(() => this.net.close(), 300);
     this.session = null;
     this.code = null;
+    this.qrFor = null;
+    setTimeout(() => { $('online-conn').textContent = ''; }, 350);
     this.st = null;
     this.game = new Chess();
     tabStore.del('onlineSession');
