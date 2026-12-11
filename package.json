@@ -1,0 +1,23 @@
+{
+  "name": "echecs-academie",
+  "version": "1.0.0",
+  "description": "Application d echecs mobile : en ligne, ordinateur, cours, problemes",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "validate-puzzles": "node scripts/validate-puzzles.mjs",
+    "vendor": "cp node_modules/chess.js/dist/esm/chess.js public/lib/chess.js && cp node_modules/peerjs/dist/peerjs.min.js public/lib/peerjs.min.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "chess.js": "^1.4.0",
+    "express": "^5.3.0",
+    "peerjs": "^1.5.5"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

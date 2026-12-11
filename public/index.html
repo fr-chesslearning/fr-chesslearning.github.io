@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f2a24">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Échecs Académie">
+  <title>Échecs Académie</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo" aria-hidden="true"></span><h1 id="title">Échecs Académie</h1></div>
+    <button class="icon-btn" id="sound-btn" aria-label="Son activé" title="Son">🔊</button>
+  </header>
+
+  <main>
+    <!-- ================= EN LIGNE ================= -->
+    <section class="tab" id="tab-online" data-title="Jouer avec un ami">
+      <div class="view" id="online-lobby">
+        <div class="card hero">
+          <h2>Défie un ami</h2>
+          <p class="muted">Crée une partie et envoie le code à ton ami, ou entre le code qu'il t'a donné.</p>
+        </div>
+        <div class="card">
+          <h3>Créer une partie</h3>
+          <div class="segmented" id="online-color">
+            <button data-v="w">Blancs</button><button data-v="random" class="on">Au hasard</button><button data-v="b">Noirs</button>
+          </div>
+          <button class="btn primary block" id="online-create">Créer et obtenir un code</button>
+        </div>
+        <div class="card">
+          <h3>Rejoindre une partie</h3>
+          <form id="online-join-form" class="join-row" autocomplete="off">
+            <input id="online-code" inputmode="text" autocapitalize="characters" maxlength="5" placeholder="CODE" aria-label="Code de la partie">
+            <button class="btn primary" type="submit">Rejoindre</button>
+          </form>
+        </div>
+        <p class="muted small center" id="online-conn"></p>
+      </div>
+
+      <div class="view hidden" id="online-wait">
+        <div class="card center">
+          <p class="muted">Code de la partie</p>
+          <div class="big-code" id="online-wait-code">-----</div>
+          <p>Envoie ce code à ton ami. La partie commence dès qu'il le rejoint.</p>
+          <p class="muted small">Garde l'application ouverte pendant la partie : elle est jouée directement entre vos deux téléphones.</p>
+          <div class="row">
+            <button class="btn" id="online-copy">Copier le lien</button>
+            <button class="btn primary" id="online-share">Partager</button>
+          </div>
+          <div class="spinner"></div>
+          <button class="btn ghost" id="online-cancel">Annuler</button>
+        </div>
+      </div>
+
+      <div class="view hidden game-layout" id="online-game">
+        <div class="board-col">
+          <div class="player-strip" id="online-top"></div>
+          <div class="board-wrap"><div id="online-board"></div></div>
+          <div class="player-strip" id="online-bottom"></div>
+        </div>
+        <div class="side-col">
+          <div class="status" id="online-status"></div>
+          <div class="banner hidden" id="online-draw-banner">
+            <span>Ton adversaire propose la nulle.</span>
+            <button class="btn small primary" id="online-draw-yes">Accepter</button>
+            <button class="btn small" id="online-draw-no">Refuser</button>
+          </div>
+          <div class="actions">
+            <button class="btn" id="online-draw">½ Nulle</button>
+            <button class="btn danger" id="online-resign">Abandonner</button>
+            <button class="btn primary hidden" id="online-rematch">Revanche</button>
+            <button class="btn ghost" id="online-leave">Quitter</button>
+          </div>
+          <div class="moves" id="online-moves"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ORDINATEUR ================= -->
+    <section class="tab" id="tab-computer" data-title="Contre l'ordinateur">
+      <div class="view" id="cpu-setup">
+        <div class="card hero">
+          <h2>Joue contre l'ordinateur</h2>
+          <p class="muted">Choisis ton adversaire et ta couleur.</p>
+        </div>
+        <div class="card">
+          <h3>Niveau</h3>
+          <div class="levels" id="cpu-level">
+            <button data-v="facile"><b>Facile</b><span>Pour débuter</span></button>
+            <button data-v="moyen" class="on"><b>Moyen</b><span>Joueur de club débutant</span></button>
+            <button data-v="difficile"><b>Difficile</b><span>Ne laisse rien passer</span></button>
+            <button data-v="expert"><b>Expert</b><span>Calcule très loin</span></button>
+          </div>
+          <h3>Ta couleur</h3>
+          <div class="segmented" id="cpu-color">
+            <button data-v="w" class="on">Blancs</button><button data-v="random">Au hasard</button><button data-v="b">Noirs</button>
+          </div>
+          <button class="btn primary block" id="cpu-start">Commencer la partie</button>
+          <button class="btn block hidden" id="cpu-resume">Reprendre la partie en cours</button>
+        </div>
+      </div>
+      <div class="view hidden game-layout" id="cpu-game">
+        <div class="board-col">
+          <div class="player-strip" id="cpu-top"></div>
+          <div class="board-wrap"><div id="cpu-board"></div></div>
+          <div class="player-strip" id="cpu-bottom"></div>
+        </div>
+        <div class="side-col">
+          <div class="status" id="cpu-status"></div>
+          <div class="actions">
+            <button class="btn" id="cpu-undo">↶ Annuler</button>
+            <button class="btn" id="cpu-flip">⇅ Tourner</button>
+            <button class="btn danger" id="cpu-resign">Abandonner</button>
+            <button class="btn ghost" id="cpu-new">Nouvelle partie</button>
+          </div>
+          <div class="moves" id="cpu-moves"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= COURS ================= -->
+    <section class="tab" id="tab-lesson" data-title="Cours avec le coach">
+      <div class="view" id="lesson-setup">
+        <div class="card hero coach-hero">
+          <div class="coach-avatar big">🎓</div>
+          <div>
+            <h2>Partie commentée</h2>
+            <p class="muted">Le coach te conseille avant chaque coup et t'explique pourquoi ton coup est bon ou mauvais.</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Adversaire</h3>
+          <div class="segmented" id="lesson-level">
+            <button data-v="facile" class="on">Facile</button><button data-v="moyen">Moyen</button><button data-v="difficile">Difficile</button>
+          </div>
+          <h3>Ta couleur</h3>
+          <div class="segmented" id="lesson-color">
+            <button data-v="w" class="on">Blancs</button><button data-v="b">Noirs</button>
+          </div>
+          <label class="check"><input type="checkbox" id="lesson-pause" checked> Me laisser rejouer après une erreur</label>
+          <button class="btn primary block" id="lesson-start">Commencer le cours</button>
+        </div>
+        <div class="card">
+          <h3>Les 5 principes du coach</h3>
+          <ol class="principles">
+            <li><b>Contrôle le centre</b> avec tes pions (e4, d4, e5, d5).</li>
+            <li><b>Développe</b> tes cavaliers et tes fous avant de sortir la dame.</li>
+            <li><b>Roque tôt</b> pour mettre ton roi en sécurité.</li>
+            <li><b>Avant chaque coup</b>, demande-toi : que menace mon adversaire ?</li>
+            <li><b>Ne laisse pas de pièces sans défense.</b></li>
+          </ol>
+        </div>
+      </div>
+      <div class="view hidden game-layout" id="lesson-game">
+        <div class="board-col">
+          <div class="player-strip" id="lesson-top"></div>
+          <div class="board-wrap with-eval">
+            <div class="evalbar" id="lesson-eval"><div class="fill"></div><span></span></div>
+            <div id="lesson-board"></div>
+          </div>
+          <div class="player-strip" id="lesson-bottom"></div>
+        </div>
+        <div class="side-col">
+          <div class="coach-box">
+            <div class="coach-avatar">🎓</div>
+            <div class="coach-body">
+              <div class="feedback hidden" id="lesson-feedback"></div>
+              <div class="advice" id="lesson-advice"></div>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn" id="lesson-hint">💡 Indice</button>
+            <button class="btn" id="lesson-best">🎯 Meilleur coup</button>
+            <button class="btn" id="lesson-undo">↶ Annuler</button>
+            <button class="btn ghost" id="lesson-new">Nouvelle partie</button>
+          </div>
+          <div class="pause-bar hidden" id="lesson-pausebar">
+            <button class="btn primary" id="lesson-retry">↶ Réessayer ce coup</button>
+            <button class="btn" id="lesson-continue">Continuer quand même</button>
+          </div>
+          <details class="journal" id="lesson-journal-wrap">
+            <summary>Journal du coach</summary>
+            <div id="lesson-journal"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROBLÈMES ================= -->
+    <section class="tab" id="tab-puzzles" data-title="Problèmes">
+      <div class="view" id="puzzle-list"></div>
+      <div class="view hidden game-layout" id="puzzle-game">
+        <div class="board-col">
+          <div class="puzzle-head">
+            <button class="icon-btn" id="puzzle-back" aria-label="Retour à la liste">‹</button>
+            <div><div class="puzzle-title" id="puzzle-title"></div><div class="puzzle-goal" id="puzzle-goal"></div></div>
+          </div>
+          <div class="board-wrap"><div id="puzzle-board"></div></div>
+        </div>
+        <div class="side-col">
+          <div class="coach-box">
+            <div class="coach-avatar">🎓</div>
+            <div class="coach-body"><div class="advice" id="puzzle-coach"></div></div>
+          </div>
+          <div class="actions">
+            <button class="btn" id="puzzle-hint">💡 Indice</button>
+            <button class="btn" id="puzzle-solution">Solution</button>
+            <button class="btn" id="puzzle-retry">↺ Recommencer</button>
+            <button class="btn primary hidden" id="puzzle-next">Suivant ›</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button data-tab="online"><svg viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.7 0-8 1.3-8 4v2h10v-2c0-1.1.5-2 1.3-2.8A11 11 0 0 0 8 13zm8 0c-.3 0-.7 0-1.1.1 1.3.9 2.1 2.2 2.1 3.9v2h7v-2c0-2.7-5.3-4-8-4z"/></svg><span>En ligne</span></button>
+    <button data-tab="computer"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6v2h3v2H7v-2h3v-2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 2v9h16V6H4z"/></svg><span>Ordinateur</span></button>
+    <button data-tab="lesson"><svg viewBox="0 0 24 24"><path d="M12 3 1 9l11 6 9-4.9V17h2V9L12 3zM5 13.2v4L12 21l7-3.8v-4L12 17l-7-3.8z"/></svg><span>Cours</span></button>
+    <button data-tab="puzzles"><svg viewBox="0 0 24 24"><path d="M20.5 11H19V7a2 2 0 0 0-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4a2 2 0 0 0-2 2v3.8h1.5a2.7 2.7 0 0 1 0 5.4H2V20a2 2 0 0 0 2 2h3.8v-1.5a2.7 2.7 0 0 1 5.4 0V22H17a2 2 0 0 0 2-2v-4h1.5a2.5 2.5 0 0 0 0-5z"/></svg><span>Problèmes</span></button>
+  </nav>
+
+  <div class="modal hidden" id="modal">
+    <div class="modal-card">
+      <div class="modal-icon" id="modal-icon"></div>
+      <h2 id="modal-title"></h2>
+      <p id="modal-text"></p>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="lib/peerjs.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
